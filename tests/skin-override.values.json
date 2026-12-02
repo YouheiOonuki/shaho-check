@@ -1,0 +1,7 @@
+{
+  "files": [
+    "style.css"
+  ],
+  "alsoH1": [],
+  "before": ".app-header h1 を --fs-l（20px）にし、960px 以上でも同じ値を書いていた"
+}
