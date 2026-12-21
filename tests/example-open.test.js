@@ -157,10 +157,10 @@ test('index.html: 例の 1 行の入れ物は判定の見出しの直前、バ�
   const html = read('index.html');
   assert.match(html, /<p class="example-line" id="r-example" hidden><\/p>\s*<p id="result-title" class="result-title">—<\/p>/);
   assert.ok(html.indexOf('id="fixbar"') > html.indexOf('</header>'), 'バーは header の後');
-  assert.match(html, /<div class="fixed-bar fixbar-inflow" id="fixbar"/);
+  assert.match(html, /<div class="fixed-bar fixbar-inflow is-off" id="fixbar" role="status">/);
   const css = read('style.css');
   assert.match(css, /\.fixed-bar\.fixbar-inflow \{ position: sticky; \}/);
-  assert.match(css, /\.fixed-bar\.fixbar-inflow\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+  assert.match(css, /\.fixed-bar\.fixbar-inflow\.is-off \{ visibility: hidden; \}/);
 });
 
 function todayIso() {
