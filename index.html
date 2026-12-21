@@ -46,16 +46,16 @@
 </head>
 <body>
 
-  <!-- 上端の固定バー（SCREEN.md 1.1・D59）。判定が出て、結果が画面の外にあるときだけ screen.js が出す。読み込み時は hidden -->
-  <div class="fixed-bar" id="fixbar" role="status" hidden>
-    <a href="#result"><span id="fixbar-text"></span> ▸ 結果へ</a>
-  </div>
-
   <header class="app-header">
     <h1>社会保険 加入チェッカー</h1>
     <p class="subtitle">週の労働時間と勤め先の人数を入れると、社会保険に入る対象かどうかと、引かれる保険料の目安が出ます。</p>
     <span class="badge">2026年10月の「106万円の壁」撤廃に対応</span>
   </header>
+
+  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、判定が出て結果が画面の外にあるときだけ screen.js が出す。開いた時は例の判定（「例」付き）。下へ送ると上端に貼り付く（Q-2194） -->
+  <div class="fixed-bar fixbar-inflow" id="fixbar" role="status" hidden>
+    <a href="#result"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  </div>
 
   <main class="app-main">
 
@@ -131,8 +131,9 @@
       </fieldset>
     </form>
 
-    <!-- 結果（入力に合わせて自動で更新）。必須の 2 問（1 と 2）に答えるまでは「—」 -->
+    <!-- 結果（入力に合わせて自動で更新）。入力が何も無い間は例の人の判定と、その上に例の 1 行（Q-2194）。入れ始めて必須の 2 問（1 と 2）がそろうまでは「—」 -->
     <section id="result" class="card result result-card" tabindex="-1" aria-live="polite">
+      <p class="example-line" id="r-example" hidden></p>
       <p id="result-title" class="result-title">—</p>
       <div id="result-body" hidden>
       <!-- 規模の条件が下がる年表と、勤務先が対象に入る節目（app.js の renderTimeline。字は足さない） -->
