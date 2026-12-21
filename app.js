@@ -1,6 +1,6 @@
 // ===========================
 // 画面の制御：入力が変わるたびに判定して結果を表示する（ボタン不要）
-// 入力内容は保存も送信もしない
+// 入力内容は保存も送信もしない。入力が何も無い間は例の人の判定を出す（Q-2194）
 // ===========================
 (function () {
   'use strict';
@@ -44,6 +44,20 @@
   }
 
   function yen(n) { return n.toLocaleString('ja-JP') + '円'; }
+
+  // --- 開いた時の例（yorozu-plans Q-2194。seido-keisan Q-2193 と同じ形）: 入力が何も無い間は、例の人の答えを judge.js に渡した判定を出す。
+  // 1 つでも答えたら例は消え、空に戻しても戻さない。例の人は GENTEN の手で確かめた例（週 22 時間・51 人以上・月の給与 11 万円）
+  var EXAMPLE = { weeklyHours: '22', fullTimeHours: '40', daysThreeQuarter: 'no', overTwoMonths: 'yes', student: 'none', employer: '51+', monthlyWage: '110000' };
+  var exampleEl = document.getElementById('r-example');
+  var touched = false;
+  // 欄のどれかが既定（index.html の value・checked）から動いているか。ブラウザが戻る時に入力を戻した場合も含む
+  function hasInput() {
+    return Array.prototype.some.call(form.elements, function (e) {
+      if (e.type === 'radio' || e.type === 'checkbox') return e.checked !== e.defaultChecked;
+      return 'defaultValue' in e && e.value !== e.defaultValue;
+    });
+  }
+  function exampleOn() { return !touched && !hasInput(); }
 
   // 上端の固定バー（screen.js。yorozu-plans の SCREEN.md 1.1・D59）: 判定が出て、結果が画面の外にあるときだけ判定の見出しを出す
   var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'result-title', jump: 'result', text: 'fixbar-text' });
@@ -204,8 +218,11 @@
 
   function update() {
     hl.render();
-    var hours = form.weeklyHours.value;
-    var employer = radio('employer');
+    var ex = exampleOn();
+    exampleEl.hidden = !ex;
+    exampleEl.textContent = ex ? '例: 週 ' + EXAMPLE.weeklyHours + ' 時間・勤め先 51 人以上・月の給与 ' + Number(EXAMPLE.monthlyWage) / 10000 + ' 万円の場合' : '';
+    var hours = ex ? EXAMPLE.weeklyHours : form.weeklyHours.value;
+    var employer = ex ? EXAMPLE.employer : radio('employer');
     // 6（任意）の details の summary に今の状態
     var wage = form.monthlyWage.value;
     window.YorozuScreen.detailsSummary({ 'opt-wage': wage === '' ? '入力なし' : Number(wage).toLocaleString('ja-JP') + '円／月' });
@@ -218,7 +235,7 @@
       return;
     }
 
-    var answers = {
+    var answers = ex ? EXAMPLE : {
       weeklyHours: hours,
       fullTimeHours: form.fullTimeHours.value,
       daysThreeQuarter: radio('daysThreeQuarter'),
@@ -238,7 +255,7 @@
     el.notesWrap.hidden = r.notes.length === 0;
 
     // 保険料の目安は「対象」または「確認が必要」のときだけ出す
-    var p = window.ShahoJudge.estimatePremium(form.monthlyWage.value);
+    var p = window.ShahoJudge.estimatePremium(answers.monthlyWage);
     if (p && r.status !== 'not') {
       el.pension.textContent = yen(p.pension);
       el.health.textContent = yen(p.health);
@@ -253,15 +270,18 @@
     }
 
     el.body.hidden = false;
-    bar.set(r.title);
-    window.yzUsed?.();
+    bar.set((ex ? '例 ' : '') + r.title);
+    if (!ex) window.yzUsed?.();
   }
 
-  form.addEventListener('input', update);
-  form.addEventListener('change', update);
+  function onInput() { touched = true; update(); }
+  form.addEventListener('input', onInput);
+  form.addEventListener('change', onInput);
   // 6 の月の給与は form の外（結果の後ろの details）にあるので、欄にも付ける
-  form.monthlyWage.addEventListener('input', update);
-  form.monthlyWage.addEventListener('change', update);
+  form.monthlyWage.addEventListener('input', onInput);
+  form.monthlyWage.addEventListener('change', onInput);
+  // ブラウザが戻る時に欄の値を戻したら、例でなくその値で出し直す
+  window.addEventListener('pageshow', update);
   // Enter キーでフォームが送信（ページ再読み込み）されないようにする
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   update();
