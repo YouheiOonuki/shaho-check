@@ -169,14 +169,14 @@
     function render() {
       var lines = J.hoursLines(form.fullTimeHours.value);
       var max = curMax();
-      tMax.textContent = num(max) + ' 時間';
+      tMax.textContent = num(max) + '時間';
       var x20 = sx(lines.min, max), x34 = sx(lines.threeQuarter, max);
       var show20 = lines.min <= max;
       [line20, t20].forEach(function (e) { e.style.display = show20 ? '' : 'none'; });
       line20.setAttribute('x1', x20.toFixed(1)); line20.setAttribute('x2', x20.toFixed(1));
       line34.setAttribute('x1', x34.toFixed(1)); line34.setAttribute('x2', x34.toFixed(1));
-      t20.textContent = num(lines.min) + ' 時間';
-      t34.textContent = num(lines.threeQuarter) + ' 時間（4 分の 3）';
+      t20.textContent = num(lines.min) + '時間';
+      t34.textContent = num(lines.threeQuarter) + '時間（4分の3）';
       placeText(t20, x20); placeText(t34, x34, show20 && x34 > x20 ? x20 + 12 : 0);   // 20 時間の線に字が触れない
        placeText(tMax, HL.W - HL.R);
       var v = field.value === '' ? NaN : Number(field.value);
@@ -193,7 +193,7 @@
       dot.setAttribute('cx', cx.toFixed(1));
       mark.setAttribute('aria-valuemax', num(max));
       mark.setAttribute('aria-valuenow', num(v));
-      mark.setAttribute('aria-valuetext', num(v) + ' 時間');
+      mark.setAttribute('aria-valuetext', num(v) + '時間');
     }
     function start() { if (!active) { active = true; frozenMax = curMax(); } }
     function stop() { if (active && !dragging && document.activeElement !== mark) { active = false; frozenMax = null; render(); } }
@@ -246,6 +246,7 @@
       cond.textContent = '';
       show('週の労働時間を入れると判定します', '—', '');
       next.hidden = true;
+      document.getElementById('r-detail').hidden = true;
       el.result.hidden = true;
       el.premiumWrap.hidden = true;
       return;
@@ -284,6 +285,11 @@
     var p = window.ShahoJudge.estimatePremium(answers.monthlyWage);
     var on = !!p && r.status !== 'not';
     el.premiumWrap.hidden = !on;
+    // 決まらない時: 何が分かれば決まるか（人数の線は judge.js の段）
+    var ask = r.status !== 'check' ? [] : answers.employer === 'sole' ? ['業種と人数を勤務先に確かめると、', '決まります。'] : ['厚生年金に入っている人が', window.ShahoJudge.sizeThresholdAt(today) + '人以上なら、加入の対象。'];
+    var detail = document.getElementById('r-detail');
+    detail.textContent = ''; detail.hidden = !ask.length;
+    ask.forEach(function (t) { var b = document.createElement('span'); b.className = 'ask'; b.textContent = t; detail.appendChild(b); });   // 狭い画面では句の間で折る
     // 次の 1 文: 保険料か、いまは対象外の人が対象になる年月
     var line = on ? ['保険料の目安は、', '月 ' + yen(p.total), '（本人負担）。'] : r.coveredFrom ? ['', window.ShahoJudge.formatYm(r.coveredFrom), 'から対象。'] : null;
     next.hidden = !line;

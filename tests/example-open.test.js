@@ -22,6 +22,7 @@ function makeEl() {
       if (p in data) return data[p];
       if (p === 'addEventListener') return (type, fn) => { (data.listeners[type] = data.listeners[type] || []).push(fn); };
       if (p === 'fire') return type => (data.listeners[type] || []).forEach(fn => fn({ target: {}, preventDefault() {} }));
+      if (p === 'appendChild') return c => { data.textContent += c.textContent; return c; };
       if (p === Symbol.toPrimitive) return () => '';
       return () => makeEl();
     },
@@ -120,6 +121,7 @@ test('面の語は judge.js の status の 3 つだけ。「わからない」�
   for (const [k, v, word, title] of [['employer', 'unknown', '決まらない', '会社の規模しだいで対象になります'], ['employer', 'sole', '決まらない', '勤務先への確認が必要です'], ['employer', 'public', '加入の対象', null], ['student', 'daytime', '対象外', null], ['overTwoMonths', 'no', '対象外', '加入の対象外の可能性が高いです']]) {
     p.form.set(k, v);
     assert.equal(p.$('r-big').textContent, word, v);
+    assert.equal(p.$('r-detail').hidden ? null : p.$('r-detail').textContent, { unknown: '厚生年金に入っている人が51人以上なら、加入の対象。', sole: '業種と人数を勤務先に確かめると、決まります。' }[v] || null, v);
     assert.equal(p.$('result-title').hidden ? null : p.$('result-title').textContent, title, v);
   }
   const q = openPage([['weeklyHours', '22'], ['employer', '1-10']]);

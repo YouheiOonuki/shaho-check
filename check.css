@@ -3,6 +3,8 @@
    =========================== */
 /* 面の字: 使った条件の下の行に、何の答えか */
 #r-lead { display: block; }
+#r-detail { word-break: keep-all; }
+#r-detail .ask { display: inline-block; }
 .nb, #checked-date { white-space: nowrap; }
 .v3-f > .hours-line { grid-column: 1 / -1; }
 .result-title { font-weight: 700; margin-bottom: var(--sp-2); }
