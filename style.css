@@ -78,101 +78,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) :where(.fixed-bar) { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: var(--sp-2) var(--sp-4); }
 /* yorozu-common:end */
 
-/* ページ固有: 判定の色（加入の対象 --ok・対象外 --muted・確認が必要 --warn）。地は面の色に混ぜて作る */
-:root { --warn: #8a5a00; }
-@media (prefers-color-scheme: dark) { :root { --warn: #e0b050; } }
-
 /* ヘッダー */
 .app-header { text-align: center; padding: var(--sp-3) var(--sp-4); background: var(--bg-2); border-bottom: 1px solid var(--border); }
 .app-header h1 { color: var(--accent); }
 .app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
 .app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
-.badge { display: inline-block; margin-top: var(--sp-2); padding: 0 var(--sp-3); border: 1px solid var(--accent); border-radius: var(--radius); color: var(--accent); font-size: var(--fs-s); font-weight: 700; }
 
-/* レイアウト: スマホは 1 列（質問 → 判定 → 6 → 根拠）、PC は質問を左・判定を右の 2 列（SCREEN 0 章の 7・D371） */
+/* レイアウト（使い方のページ） */
 .app-main { max-width: 680px; margin: 0 auto; padding: var(--sp-3); display: grid; gap: var(--sp-3); }
 .app-main > * { min-width: 0; }
-fieldset.card { min-width: 0; }
 @media (min-width: 960px) {
   .app-header { padding: var(--sp-3) var(--sp-4); }
   .app-header .subtitle { display: inline; margin-right: var(--sp-3); }
-  .badge { margin-top: 0; }
   .app-main { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "form result" "opt result" "stale stale" "basis basis" "disc disc"; align-items: start; padding-block: var(--sp-3); gap: var(--sp-3) var(--sp-4); }
-  #check-form { grid-area: form; }
-  #result { grid-area: result; position: sticky; top: var(--sp-3); }
-  #opt-wage { grid-area: opt; }
-  #stale-warning { grid-area: stale; }
   #basis { grid-area: basis; }
-  .disclaimer { grid-area: disc; }
 }
-
-/* 質問 */
-.q { border: none; margin-bottom: var(--sp-2); }
-.q:last-of-type { margin-bottom: 0; }
-.q legend, .q > label.q-title { display: block; font-weight: 700; margin-bottom: var(--sp-1); }
-.q .hint { font-size: var(--fs-s); color: var(--muted); margin-bottom: var(--sp-1); }
-.num-row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.num-row input[type="number"] { width: 7rem; }
-.sub-q { margin-top: var(--sp-2); font-size: var(--fs-s); color: var(--muted); }
-.req > legend {
-  float: left; width: 100%;   /* legend を枠の上に載せず、見出しと同じ見た目で枠の中に置く */
-  font-size: var(--fs-m); font-weight: 800; color: var(--accent);
-  border-bottom: 1px solid var(--border); padding-bottom: var(--sp-1); margin-bottom: var(--sp-3);
-}
-.req > legend + * { clear: both; }
-
-/* ラジオを押しやすい選択肢に（見えない入力を枠が包む） */
-.choices { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.choices label { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--input-border); border-radius: var(--radius); background: var(--card); cursor: pointer; user-select: none; }
-.choices input { position: absolute; opacity: 0; inset: -1px; width: auto; height: auto; margin: 0; cursor: pointer; }   /* 枠の線ごと覆い、押す所を label と同じ 44px に（Q-449） */
-.choices label:has(input:focus-visible) { outline: 4px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus); }   /* 見えない選択肢の代わりに枠へ共通の輪（DADS） */
-.choices label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-
-/* 結果 */
-.result { border-width: 2px; }
-.result.covered { border-color: var(--ok); }
-.result.not { border-color: var(--muted); }
-.result.check { border-color: var(--warn); }
-.result .example-line { margin: 0 0 var(--sp-1); font-size: var(--fs-s); color: var(--muted); }   /* 例の人の判定を出している間だけ（Q-2194） */
-.result-title { font-size: var(--fs-l); font-weight: 800; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius); margin-bottom: var(--sp-3); }
-.covered .result-title { background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); }
-.not .result-title { background: var(--bg-2); color: var(--muted); }
-.check .result-title { background: color-mix(in srgb, var(--warn) 14%, var(--card)); color: var(--warn); }
-.result h3 { margin: var(--sp-3) 0 var(--sp-1); }
-.result ul { padding-left: var(--sp-6); }
-.result li + li { margin-top: var(--sp-1); }
-.result-card { scroll-margin-top: 56px; }
-.premium th a { display: inline-flex; align-items: center; min-height: var(--tap); }   /* 表の見出しの中のリンクも押せる高さに（Q-449） */   /* 固定バー（44px）で見出しが隠れないように */
-.result-card:focus { outline: none; }
-p.guide-link { margin-top: var(--sp-3); }   /* 後ろの .small（sp-1）に負けて、上の折りたたみとの間が 5px になっていた（Q-531） */
-/* 結果の下の年表（規模の条件の階段）。印は丸の形と塗りの 2 つで、色だけにしない。過ぎた節目は実線、これからは破線 */
-.nenpyo svg { width: 100%; height: auto; display: block; margin: 0 0 var(--sp-2); }
-.nenpyo .nenpyo-line { fill: none; stroke: var(--text); stroke-width: 3; }
-.nenpyo .nenpyo-fill { fill: var(--accent); fill-opacity: 0.18; }
-.nenpyo .nenpyo-axis { stroke: var(--muted); stroke-width: 2; }
-.nenpyo .nenpyo-tick { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
-.nenpyo .nenpyo-tick.passed { stroke-dasharray: none; }
-.nenpyo .nenpyo-num, .nenpyo .nenpyo-ym { fill: var(--muted); font-size: 20px; }
-.nenpyo .nenpyo-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
-
-/* 1. の欄の下の、週の労働時間の線（Q-526）。境目の線は字と同じ色で、帯に色を付けない（判定は結果の所だけが言う）。画面だけで紙に出さない */
-.hours-line svg { width: 100%; height: auto; display: block; margin-top: var(--sp-2); }
-.hours-line svg.hl-empty { cursor: pointer; }
-.hours-line .hl-track { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
-.hours-line .hl-edge { stroke: var(--muted); stroke-width: 2; }
-.hours-line .hl-num { fill: var(--muted); font-size: 20px; pointer-events: none; }
-.hours-line .hl-mark { display: block; cursor: grab; touch-action: none; outline: none; scroll-margin-top: 56px; }   /* 固定バー（44px）の下に送る */
-.hours-line .hl-hit { fill: transparent; }
-.hours-line .hl-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
-.hours-line .hl-mark:focus-visible .hl-dot { stroke: var(--focus-ring); stroke-width: 5; }
-.hours-line .hl-mark:focus-visible .hl-hit { stroke: var(--focus-ring); stroke-width: 3; fill: var(--focus); fill-opacity: 0.5; }
-
-/* 保険料の目安 */
-.premium { width: 100%; border-collapse: collapse; margin-top: var(--sp-1); }
-.premium th, .premium td { padding: var(--sp-1); border-bottom: 1px solid var(--border); text-align: left; }
-.premium td { text-align: right; }
-.premium tr.total th, .premium tr.total td { font-weight: 800; border-bottom: none; }
-.small { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
 
 /* 読みもの */
 .content h2 { margin-top: var(--sp-1); margin-bottom: var(--sp-2); }
@@ -191,9 +111,6 @@ p.guide-link { margin-top: var(--sp-3); }   /* 後ろの .small（sp-1）に負�
 .info-list dt { font-weight: 700; }
 .info-list dd { color: var(--muted); }
 
-/* 注意書き */
-.disclaimer { font-size: var(--fs-s); color: var(--muted); }
-
 /* フッター */
 .app-footer { text-align: center; padding: var(--sp-4); font-size: var(--fs-s); color: var(--muted); border-top: 1px solid var(--border); margin-top: var(--sp-2); }
 .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-2); }
@@ -204,36 +121,14 @@ p.guide-link { margin-top: var(--sp-3); }   /* 後ろの .small（sp-1）に負�
 .basis .info-list { margin-bottom: var(--sp-2); }
 .sources { font-size: var(--fs-m); padding-left: var(--sp-6); }
 .sources li + li { margin-top: var(--sp-2); }   /* 押す所の間 8px（Q-449） */
-.stale { background: color-mix(in srgb, var(--warn) 14%, var(--card)); color: var(--warn); border-radius: var(--radius); padding: var(--sp-2) var(--sp-3); font-weight: 700; }
 
 /* 折りたたみ（補足・条文・出典の一覧はここに入れる） */
 details.more { margin: var(--sp-1) 0 var(--sp-2); }
 details.more > summary { color: var(--accent); font-size: var(--fs-s); }
 details.more[open] > summary { margin-bottom: var(--sp-1); }
 
-/* くわしく入れる（details）。summary の .opt-state に今の状態を出す（screen.js の detailsSummary） */
-details.card.opt { padding-block: 0; }
-details.card.opt > summary { display: block; min-height: var(--tap); padding-block: 0.6875rem; color: var(--accent); list-style: none; }
-details.card.opt > summary::-webkit-details-marker { display: none; }
-details.card.opt > summary::before { content: '▸'; margin-right: var(--sp-2); }
-details.card.opt[open] > summary::before { content: '▾'; }
-details.card.opt[open] { padding-bottom: var(--sp-3); }
-details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-3); }
-.opt-state { color: var(--text); font-weight: 400; }
-
-/* 固定バー（SCREEN 0 章の 3・D59・D413）: 上端に 1 行、高さ 44px。下端は AdSense のアンカー広告が使う。読み込み時は hidden（screen.js が出し入れする） */
-.fixed-bar { position: fixed; top: 0; bottom: auto; left: 0; right: 0; z-index: 50; height: 44px; padding: 0; border-top: 0; border-bottom: 0; box-shadow: inset 0 -2px 0 var(--accent); }   /* 下の線は影で描き、リンクを 44px のまま入れる（Q-449） */
-.fixed-bar a { display: block; max-width: 720px; margin: 0 auto; padding: 0 var(--sp-4); height: 44px; line-height: 44px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; text-decoration: none; }
-.fixed-bar a:focus-visible { outline-offset: -4px; }   /* 共通の輪を内側に（端で切れないように） */
-/* 見出しの下に場所を取るバー（Q-2194。seido-keisan の .fixbar-inflow と同じ形）: 下へ送ると上端に貼り付く。
-   出し入れは screen.js（共通部品の写し）が is-off の印で行い、場所は取ったまま見えなくする */
-.fixed-bar.fixbar-inflow { position: sticky; }
-.fixed-bar.fixbar-inflow.is-off { visibility: hidden; }   /* 共通の screen.js が is-off で消す（場所は取ったまま） */
-@media (min-width: 960px) { .fixed-bar.fixbar-inflow { display: none; } }   /* PC は結果が右の列に常に見えるので出さない */
-
+.small { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
 @media print {
-  .fixed-bar { display: none !important; }
-  .hours-line { display: none !important; }
   /* 印刷では折りたたみの中も出す */
   main details::details-content { content-visibility: visible; display: block; }
   main details > summary::before { content: none; }

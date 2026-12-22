@@ -52,10 +52,11 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 
 | ファイル | 役割 |
 |---------|------|
-| `index.html` | チェッカー本体 |
+| `index.html` / `check.css` | チェッカー本体（v3 の皮。面は「加入の対象・対象外・決まらない」の 1 語で、理由は面の外。例は週 20 時間・51 人以上・2 か月を超える・学生ではない）・その見た目 |
 | `judge.js` | 判定ロジックと保険料の目安の計算（画面から切り離した純粋関数） |
 | `app.js` | 画面の制御（入力のたびに判定して表示） |
 | `screen.js` | 画面の部品（上端の固定バー・折りたたみの状態表示。yorozu-template と同じ） |
+| `skin-v3.css` / `screen-v3.js` | v3 の皮と動きの写し（手で直さない。正本は youheioonuki.github.io の `tools/common/v3/`） |
 | `guide.html` | 解説・スケジュール・よくある質問（FAQ の構造化データつき） |
 | `about.html` / `privacy-policy.html` | yorozu-craft 共通の運営者情報・プライバシーポリシー（`../about.html` など）へ移動する案内ページ |
 | `style.css` | yorozu-craft 共通の和紙風の配色。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |

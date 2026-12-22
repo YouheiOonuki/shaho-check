@@ -1,6 +1,6 @@
 // ===========================
 // 画面の制御：入力が変わるたびに判定して結果を表示する（ボタン不要）
-// 入力内容は保存も送信もしない。入力が何も無い間は例の人の判定を出す（Q-2194）
+// 入力内容は保存も送信もしない。開いた時は、例の人の値が欄に入っていて判定が出ている（yorozu-plans SCREEN 1.1「v3 の頁」）
 // ===========================
 (function () {
   'use strict';
@@ -8,7 +8,6 @@
   var form = document.getElementById('check-form');
   var el = {
     result: document.getElementById('result'),
-    body: document.getElementById('result-body'),
     title: document.getElementById('result-title'),
     reasons: document.getElementById('result-reasons'),
     notesWrap: document.getElementById('result-notes-wrap'),
@@ -29,30 +28,37 @@
     return d.getFullYear() + '-' + m + '-' + day;
   }
 
-  function radio(name) {
-    var c = form.querySelector('input[name="' + name + '"]:checked');
-    return c ? c.value : '';
-  }
-
   function fillList(ul, items) {
     ul.textContent = '';
     items.forEach(function (t) {
       var li = document.createElement('li');
-      li.textContent = t;
+      // 日付・月数の途中で折らない
+      t.split(/(\d+年\d+月(?:\d+日)?|\d+か月(?:以内)?|\d+時間(?:以上|未満)?)/).forEach(function (x, i) {
+        if (!x) return;
+        if (i % 2) { var s = document.createElement('span'); s.className = 'nb'; s.textContent = x; li.appendChild(s); }
+        else li.appendChild(document.createTextNode(x));
+      });
       ul.appendChild(li);
     });
   }
 
   function yen(n) { return n.toLocaleString('ja-JP') + '円'; }
+  // 1万円単位の額は「10万円」
+  function man(n) { return n >= 10000 && n % 1000 === 0 ? (n / 10000).toLocaleString('ja-JP') + '万円' : yen(n); }
+  function pick(select) { return select.options[select.selectedIndex].text; }
 
-  // --- 開いた時の例（yorozu-plans Q-2194。seido-keisan Q-2193 と同じ形）: 入力が何も無い間は、例の人の答えを judge.js に渡した判定を出す。
-  // 1 つでも答えたら例は消え、空に戻しても戻さない。例の人は GENTEN の手で確かめた例（週 22 時間・51 人以上・月の給与 11 万円）
-  var EXAMPLE = { weeklyHours: '22', fullTimeHours: '40', daysThreeQuarter: 'no', overTwoMonths: 'yes', student: 'none', employer: '51+', monthlyWage: '110000' };
-  var exampleEl = document.getElementById('r-example');
-  var touched = false;
+  // --- 開いた時の例（D2024）: 週 20 時間・51 人以上（2 か月を超える・学生ではないは欄の既定）。ex は人が触っていない例の欄。画面に印を出す ---
+  var V3 = window.ScreenV3;
+  var EXAMPLE = { weeklyHours: '20', employer: '51+' };
+  var ex = {};
+  // 欄に例と違う値が在れば（ブラウザが戻る時に入力を戻した場合）、人の値
+  function markExamples() {
+    Object.keys(EXAMPLE).forEach(function (k) { ex[k] = ex[k] !== false && form[k].value === EXAMPLE[k]; });
+  }
+  if (form.weeklyHours.value === '') form.weeklyHours.value = EXAMPLE.weeklyHours;
+  markExamples();
   // 住民税の計算（seido-keisan の juminzei）の「この給与で社会保険に入るか」から来た時（#juminzei。yorozu-plans Q-2321）:
-  // 端末に保存されている住民税の画面の入力から給与（年）を読み、12 で割って 6 の月の給与に入れる。読むだけで、書き換えない。欄に値が在れば触らない。
-  // 時間と勤め先はまだ聞いていないので、答えるまでは例の人のその 2 つと、この給与で判定を出す
+  // 端末に保存されている住民税の画面の入力から給与（年）を読み、12 で割って月の給与の欄に入れる。読むだけで、書き換えない。欄に値が在れば触らない。
   var relayWage = (function () {
     if (location.hash !== '#juminzei' || form.monthlyWage.value !== '') return '';
     try {
@@ -64,18 +70,8 @@
     form.monthlyWage.value = relayWage;
     document.getElementById('opt-wage').open = true;
   }
-  // 欄のどれかが既定（index.html の value・checked）から動いているか。ブラウザが戻る時に入力を戻した場合も含む
-  function hasInput() {
-    return Array.prototype.some.call(form.elements, function (e) {
-      if (e.type === 'radio' || e.type === 'checkbox') return e.checked !== e.defaultChecked;
-      if (e === form.monthlyWage && relayWage && e.value === relayWage) return false;   // 持ってきた給与だけなら、まだ例のうち
-      return 'defaultValue' in e && e.value !== e.defaultValue;
-    });
-  }
-  function exampleOn() { return !touched && !hasInput(); }
-
-  // 上端の固定バー（screen.js。yorozu-plans の SCREEN.md 1.1・D59）: 判定が出て、結果が画面の外にあるときだけ判定の見出しを出す
-  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'result-title', jump: 'result', text: 'fixbar-text' });
+  // 上端に貼り付く 1 行（screen.js。yorozu-plans の SCREEN.md 1.1「v3 の頁」）: 判定が出て、面の語の上端が画面の外に出たら、判定の語を出す
+  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'r-lead', jump: 'result-card', text: 'fixbar-text' });
 
   // --- 結果の下の年表: 規模の条件が下がる階段と、勤務先が対象に入る節目の印（段・節目・印は ShahoJudge.sizeTimeline） ---
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -112,7 +108,7 @@
       el('line', { class: 'nenpyo-tick' + (s.passed ? ' passed' : ''), x1: x, y1: TOP - 14, x2: x, y2: AXIS + 8 });
       var ym = window.ShahoJudge.formatYm(s.from).split('年');
       var tx = el('text', { class: 'nenpyo-ym', x: x, y: AXIS + 30, 'text-anchor': 'middle' });
-      var a = document.createElementNS(SVGNS, 'tspan'); a.setAttribute('x', x); a.textContent = ym[0] + '年'; tx.appendChild(a);
+      var a = document.createElementNS(SVGNS, 'tspan'); a.setAttribute('x', x); a.textContent = ym[0]; tx.appendChild(a);
       var b = document.createElementNS(SVGNS, 'tspan'); b.setAttribute('x', x); b.setAttribute('dy', '22'); b.textContent = ym[1]; tx.appendChild(b);
     });
     el('path', { class: 'nenpyo-line', d: d + ' H' + (W - R) });
@@ -120,7 +116,7 @@
     box.appendChild(svg);
   }
 
-  // --- 1. の欄の下の、週の労働時間の線（Q-526）: 横は 0 から正社員の時間まで。境目は 20 時間と正社員の 4 分の 3（ShahoJudge.hoursLines）。
+  // --- 週の労働時間の欄の下の、週の労働時間の線（Q-526）: 横は 0 から正社員の時間まで。境目は 20 時間と正社員の 4 分の 3（ShahoJudge.hoursLines）。
   // 印を引く・← → で欄の値を書き換え、欄の input の道（update）で結果を出し直す。判定は結果の所だけが言う（帯に字も色も付けない）
   var HL = { W: 520, L: 40, R: 40, Y20: 24, Y34: 52, TRACK: 88, YEND: 128, H: 140 };
   var hl = (function () {
@@ -159,11 +155,11 @@
       return Math.min(Math.floor(max / step) * step, Math.max(step, h));   // 0 は「入力してください」になるので、線の上の最小は 1 刻み
     }
     // 端に字が出ないように、字の中心を図の中に寄せる
-    function placeText(t, x) {
+    function placeText(t, x, left) {
       var w = 0;
       try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
       var half = w / 2;
-      t.setAttribute('x', Math.min(HL.W - half, Math.max(half, x)).toFixed(1));
+      t.setAttribute('x', Math.min(HL.W - half, Math.max(half, x, left ? left + half : 0)).toFixed(1));
     }
     function setHours(h) {
       if (field.value !== '' && Number(field.value) === h) return;
@@ -173,15 +169,16 @@
     function render() {
       var lines = J.hoursLines(form.fullTimeHours.value);
       var max = curMax();
-      tMax.textContent = num(max) + ' 時間';
+      tMax.textContent = num(max) + '時間';
       var x20 = sx(lines.min, max), x34 = sx(lines.threeQuarter, max);
       var show20 = lines.min <= max;
       [line20, t20].forEach(function (e) { e.style.display = show20 ? '' : 'none'; });
       line20.setAttribute('x1', x20.toFixed(1)); line20.setAttribute('x2', x20.toFixed(1));
       line34.setAttribute('x1', x34.toFixed(1)); line34.setAttribute('x2', x34.toFixed(1));
-      t20.textContent = num(lines.min) + ' 時間';
-      t34.textContent = num(lines.threeQuarter) + ' 時間（4 分の 3）';
-      placeText(t20, x20); placeText(t34, x34); placeText(tMax, HL.W - HL.R);
+      t20.textContent = num(lines.min) + '時間';
+      t34.textContent = num(lines.threeQuarter) + '時間（4分の3）';
+      placeText(t20, x20); placeText(t34, x34, show20 && x34 > x20 ? x20 + 12 : 0);   // 20 時間の線に字が触れない
+       placeText(tMax, HL.W - HL.R);
       var v = field.value === '' ? NaN : Number(field.value);
       var has = v > 0;
       mark.style.display = has ? '' : 'none';
@@ -196,7 +193,7 @@
       dot.setAttribute('cx', cx.toFixed(1));
       mark.setAttribute('aria-valuemax', num(max));
       mark.setAttribute('aria-valuenow', num(v));
-      mark.setAttribute('aria-valuetext', num(v) + ' 時間');
+      mark.setAttribute('aria-valuetext', num(v) + '時間');
     }
     function start() { if (!active) { active = true; frozenMax = curMax(); } }
     function stop() { if (active && !dragging && document.activeElement !== mark) { active = false; frozenMax = null; render(); } }
@@ -231,48 +228,73 @@
     return { render: render };
   })();
 
+  function show(lead, word, bartext) {
+    document.getElementById('r-lead').textContent = lead;
+    V3.word('r-big', word);
+    bar.set(bartext);
+  }
+  var WORD = { covered: '加入の対象', not: '対象外', check: '決まらない' };
   function update() {
     hl.render();
-    var ex = exampleOn();
-    var example = relayWage ? Object.assign({}, EXAMPLE, { monthlyWage: relayWage }) : EXAMPLE;
-    exampleEl.hidden = !ex;
-    exampleEl.textContent = ex ? '例: 週 ' + EXAMPLE.weeklyHours + ' 時間・勤め先 51 人以上・月の給与 ' + (relayWage ? yen(Number(relayWage)) : Number(EXAMPLE.monthlyWage) / 10000 + ' 万円') + 'の場合' : '';
-    var hours = ex ? EXAMPLE.weeklyHours : form.weeklyHours.value;
-    var employer = ex ? EXAMPLE.employer : radio('employer');
-    // 6（任意）の details の summary に今の状態
+    Object.keys(EXAMPLE).forEach(function (k) { V3.example(form[k].id, ex[k]); });
     var wage = form.monthlyWage.value;
-    window.YorozuScreen.detailsSummary({ 'opt-wage': wage === '' ? '入力なし' : Number(wage).toLocaleString('ja-JP') + '円／月' });
-    // 必須の2問（時間と勤務先の規模）に答えるまでは結果を出さない（見出しは「—」）
-    if (hours === '' || !employer) {
-      el.result.className = 'card result result-card';
-      el.title.textContent = '—';
-      el.body.hidden = true;
-      bar.set('');
+    window.YorozuScreen.detailsSummary({ 'opt-wage': wage === '' ? '入力なし' : yen(Number(wage)) });
+    var cond = document.getElementById('r-cond'), next = document.getElementById('next');
+    var hours = form.weeklyHours.value;
+    // 時間が空の間は判定を出さない
+    if (!(Number(hours) > 0)) {
+      cond.textContent = '';
+      show('週の労働時間を入れると判定します', '—', '');
+      next.hidden = true;
+      document.getElementById('r-detail').hidden = true;
+      el.result.hidden = true;
+      el.premiumWrap.hidden = true;
       return;
     }
 
-    var answers = ex ? example : {
+    var answers = {
       weeklyHours: hours,
       fullTimeHours: form.fullTimeHours.value,
-      daysThreeQuarter: radio('daysThreeQuarter'),
-      overTwoMonths: radio('overTwoMonths'),
-      student: radio('student'),
-      employer: employer,
-      monthlyWage: form.monthlyWage.value,
+      daysThreeQuarter: form.daysThreeQuarter.value,
+      overTwoMonths: form.overTwoMonths.value,
+      student: form.student.value,
+      employer: form.employer.value,
+      monthlyWage: wage,
     };
     var today = todayIso();
     var r = window.ShahoJudge.judge(answers, today);
 
-    el.result.className = 'card result result-card ' + r.status;
+    // 面: 使った条件・判定の語 1 つ・保険料（月の給与が入っている時だけ）
+    var all = ex.weeklyHours && ex.employer, some = ex.weeklyHours || ex.employer;
+    cond.textContent = (all ? '例:\u00a0' : some ? '一部は例:\u00a0' : '') + ['週' + Number(hours) + '時間',
+      answers.employer === 'unknown' ? '人数はわからない' : pick(form.employer),
+      answers.overTwoMonths === 'yes' ? '2か月を超える' : '2か月以内',
+      pick(form.student)].concat(wage === '' ? [] : ['月の給与' + man(Number(wage))]).join('・');
+    show('この働き方の社会保険は', WORD[r.status], '社会保険 ' + WORD[r.status]);
+
+    // 面の語で足りない時（何を確かめるか）だけ、判定の見出しを理由の上に出す
     el.title.textContent = r.title;
+    el.title.hidden = r.status !== 'check' && r.title.indexOf('可能性') < 0;
     renderTimeline(window.ShahoJudge.sizeTimeline(answers, r, today), r.title);
     fillList(el.reasons, r.reasons);
     fillList(el.notes, r.notes);
     el.notesWrap.hidden = r.notes.length === 0;
+    el.result.hidden = false;
 
     // 保険料の目安は「対象」または「確認が必要」のときだけ出す
     var p = window.ShahoJudge.estimatePremium(answers.monthlyWage);
-    if (p && r.status !== 'not') {
+    var on = !!p && r.status !== 'not';
+    el.premiumWrap.hidden = !on;
+    // 決まらない時: 何が分かれば決まるか（人数の線は judge.js の段）
+    var ask = r.status !== 'check' ? [] : answers.employer === 'sole' ? ['業種と人数を勤務先に確かめると、', '決まります。'] : ['厚生年金に入っている人が', window.ShahoJudge.sizeThresholdAt(today) + '人以上なら、加入の対象。'];
+    var detail = document.getElementById('r-detail');
+    detail.textContent = ''; detail.hidden = !ask.length;
+    ask.forEach(function (t) { var b = document.createElement('span'); b.className = 'ask'; b.textContent = t; detail.appendChild(b); });   // 狭い画面では句の間で折る
+    // 次の 1 文: 保険料か、いまは対象外の人が対象になる年月
+    var line = on ? ['保険料の目安は、', '月 ' + yen(p.total), '（本人負担）。'] : r.coveredFrom ? ['', window.ShahoJudge.formatYm(r.coveredFrom), 'から対象。'] : null;
+    next.hidden = !line;
+    ['next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { document.getElementById(id).textContent = line ? line[i] : ''; });
+    if (on) {
       el.pension.textContent = yen(p.pension);
       el.health.textContent = yen(p.health);
       el.kosodate.textContent = yen(p.kosodate);
@@ -280,24 +302,15 @@
       el.grade.textContent = p.hyojunKenpo === p.hyojunPension
         ? yen(p.hyojunKenpo)
         : '健康保険 ' + yen(p.hyojunKenpo) + '・厚生年金 ' + yen(p.hyojunPension);
-      el.premiumWrap.hidden = false;
-    } else {
-      el.premiumWrap.hidden = true;
     }
-
-    el.body.hidden = false;
-    bar.set((ex ? '例 ' : '') + r.title);
-    if (!ex) window.yzUsed?.();
+    if (!all) window.yzUsed?.();
   }
 
-  function onInput() { touched = true; update(); }
+  function onInput(e) { if (e.target.name in EXAMPLE) ex[e.target.name] = false; update(); }
   form.addEventListener('input', onInput);
   form.addEventListener('change', onInput);
-  // 6 の月の給与は form の外（結果の後ろの details）にあるので、欄にも付ける
-  form.monthlyWage.addEventListener('input', onInput);
-  form.monthlyWage.addEventListener('change', onInput);
-  // ブラウザが戻る時に欄の値を戻したら、例でなくその値で出し直す
-  window.addEventListener('pageshow', update);
+  // ブラウザが戻る時に欄の値を戻したら、その値で出し直す
+  window.addEventListener('pageshow', function () { markExamples(); update(); });
   // Enter キーでフォームが送信（ページ再読み込み）されないようにする
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   update();
@@ -326,4 +339,5 @@
     li.appendChild(a); pul.appendChild(li);
   });
   document.getElementById('stale-warning').hidden = J.daysSinceChecked(todayIso()) < 183;
+  document.documentElement.classList.remove('js-loading');
 })();
