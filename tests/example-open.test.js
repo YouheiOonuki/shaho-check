@@ -1,7 +1,6 @@
 'use strict';
-// 開いた時の例（yorozu-plans Q-2194）: 入力が何も無い間は、例の人（週 22 時間・51 人以上・月の給与 11 万円）の答えを
-// judge.js に渡した判定と保険料を出し、結果の見出しの上に「例: 〜の場合」の 1 行、固定バーに「例 」付きの判定を出す。
-// 1 つでも答えたら例は消え、空に戻しても戻らない。ブラウザが戻した入力がある時も出さない。
+// 開いた時の例（yorozu-plans SCREEN 1.1「v3 の頁」、D2024・D2033・Q-2401）: 例の人（週 20 時間・51 人以上・2 か月を超える・学生ではない）の値が欄に入っていて、
+// judge.js の判定が面に語 1 つで出る。触った欄だけ「例」の印が消える。ブラウザが戻した入力がある時は、その値で出す。
 // 画面の app.js を、DOM の代わりに何でも受ける替え玉の上で走らせて確かめる。
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -30,36 +29,20 @@ function makeEl() {
   });
 }
 
-// index.html の form の欄（名前・型・既定）を写した替え玉。set(name, value) で欄を変える
+// index.html の form の欄（名前・id・既定）を写した替え玉。set(name, value) で欄を変える
 function makeForm(restored) {
   const html = read('index.html');
-  const fields = [...html.matchAll(/<input ([^>]*)>/g)].map(m => {
-    const a = k => { const x = m[1].match(new RegExp(`\\b${k}="([^"]*)"`)); return x ? x[1] : null; };
-    const type = a('type'), checked = /\bchecked\b/.test(m[1]), value = a('value') || '';
-    return { name: a('name'), type, value, defaultValue: value, checked, defaultChecked: checked, listeners: {},
-      addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); } };
-  }).filter(f => f.name);
-  const listeners = {};
-  const form = {
-    elements: fields,
-    querySelector(sel) {
-      const m = sel.match(/name="([^"]+)"\]:checked/);
-      return fields.find(f => f.name === m[1] && f.checked) || null;
-    },
-    addEventListener(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
-    set(name, value) {
-      const fs2 = fields.filter(f => f.name === name);
-      if (fs2[0].type === 'radio') fs2.forEach(f => { f.checked = f.value === value; });
-      else fs2[0].value = value;
-      const ev = fs2[0].name === 'monthlyWage' ? fs2[0].listeners : listeners;
-      (ev.input || []).forEach(fn => fn({ target: fs2[0] }));
-    },
-  };
-  fields.forEach(f => { if (f.type !== 'radio') form[f.name] = f; });
-  (restored || []).forEach(([n, v]) => {
-    const fs2 = fields.filter(f => f.name === n);
-    if (fs2[0].type === 'radio') fs2.forEach(f => { f.checked = f.value === v; }); else fs2[0].value = v;
-  });
+  const attr = (t, k) => { const x = t.match(new RegExp(`\\b${k}="([^"]*)"`)); return x ? x[1] : ''; };
+  const form = {}, listeners = {};
+  for (const m of html.matchAll(/<input ([^>]*\bname="[^>]*)>/g)) form[attr(m[1], 'name')] = { name: attr(m[1], 'name'), id: attr(m[1], 'id'), value: attr(m[1], 'value') };
+  for (const m of html.matchAll(/<select ([^>]*)>([\s\S]*?)<\/select>/g)) {
+    const options = [...m[2].matchAll(/<option value="([^"]*)"( selected)?>([^<]*)</g)].map(o => ({ value: o[1], selected: !!o[2], text: o[3] }));
+    form[attr(m[1], 'name')] = { name: attr(m[1], 'name'), id: attr(m[1], 'id'), options, value: (options.find(o => o.selected) || options[0]).value,
+      get selectedIndex() { return options.findIndex(o => o.value === this.value); } };
+  }
+  (restored || []).forEach(([n, v]) => { form[n].value = v; });
+  form.addEventListener = (t, fn) => { (listeners[t] = listeners[t] || []).push(fn); };
+  form.set = (n, v) => { form[n].value = v; listeners.input.forEach(fn => fn({ target: form[n] })); };
   return form;
 }
 
@@ -70,7 +53,7 @@ function openPage(restored, hash, draft) {
     getElementById(id) { return id === 'check-form' ? form : (els[id] || (els[id] = makeEl())); },
     createElement() { return makeEl(); },
     createElementNS() { return makeEl(); },
-    activeElement: null,
+    activeElement: null, documentElement: makeEl(),
   };
   const bar = { text: null };
   const stored = { 'seido-keisan_juminzei_draft': draft };
@@ -80,116 +63,111 @@ function openPage(restored, hash, draft) {
   vm.createContext(sb);
   vm.runInContext(read('judge.js'), sb, { filename: 'judge.js' });
   sb.YorozuScreen = { fixedBar() { return { set(t) { bar.text = t; } }; }, detailsSummary() {} };
+  const marks = {};
+  sb.ScreenV3 = { word(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; } };
   let used = 0;
   sb.yzUsed = () => { used++; };
   vm.runInContext(read('app.js'), sb, { filename: 'app.js' });
-  return { $: id => doc.getElementById(id), form, bar, used: () => used };
+  return { $: id => doc.getElementById(id), form, bar, marks, used: () => used };
 }
 
-const EX = { weeklyHours: '22', fullTimeHours: '40', daysThreeQuarter: 'no', overTwoMonths: 'yes', student: 'none', employer: '51+', monthlyWage: '110000' };
+const EX = { weeklyHours: '20', fullTimeHours: '40', daysThreeQuarter: 'no', overTwoMonths: 'yes', student: 'none', employer: '51+', monthlyWage: '' };
+const face = p => p.$('r-cond').textContent + '|' + p.$('r-lead').textContent + '|' + p.$('r-big').textContent;
+const next = p => (p.$('next').hidden ? null : ['next-pre', 'next-yen', 'next-post'].map(id => p.$(id).textContent).join(''));
+const LEAD = '|この働き方は、社会保険に|';
 
-test('開いた時: 例の人の判定と保険料が judge.js の答えのまま出て、例の 1 行とバーの「例」が付く', () => {
+test('開いた時: 例の人の判定が面に語 1 つで出て、2 つの欄に「例」が付く。保険料の 1 文は出ない', () => {
   const p = openPage();
-  const r = J.judge(EX, todayIso());
-  const pr = J.estimatePremium(EX.monthlyWage);
-  // GENTEN の手で確かめた値（加入の対象・本人負担 月 約 15,636 円）
-  assert.equal(r.title, '加入の対象です');
-  assert.equal(pr.total, 15636);
-  assert.equal(p.$('result-title').textContent, r.title);
-  assert.equal(p.$('result-body').hidden, false);
-  assert.equal(p.$('premium-wrap').hidden, false);
-  assert.equal(p.$('p-pension').textContent, yen(pr.pension));
-  assert.equal(p.$('p-health').textContent, yen(pr.health));
-  assert.equal(p.$('p-kosodate').textContent, yen(pr.kosodate));
-  assert.equal(p.$('p-total').textContent, '約 ' + yen(pr.total));
-  assert.equal(p.$('r-example').hidden, false);
-  assert.equal(p.$('r-example').textContent, '例: 週 22 時間・勤め先 51 人以上・月の給与 11 万円の場合');
-  assert.equal(p.bar.text, '例 ' + r.title);
+  assert.equal(J.judge(EX, todayIso()).status, 'covered');
+  assert.equal(face(p), '例:\u00a0週20時間・51人以上・2か月を超える・学生ではない' + LEAD + '加入の対象');
+  assert.deepEqual(p.marks, { 'weekly-hours': true, employer: true });
+  assert.equal(next(p), null);
+  assert.equal(p.$('premium-wrap').hidden, true);
+  assert.equal(p.$('result-title').hidden, true, '面の語と同じ見出しは出さない');
+  assert.equal(p.bar.text, '社会保険 加入の対象');
   assert.equal(p.used(), 0, '例は使われた回数に数えない');
 });
 
-test('1 つ答えると例は消え、必須がそろうまで「—」。空に戻しても例は戻らない', () => {
+test('1 つ答えると、その欄の印だけ消える。時間を空にすると判定は出ない', () => {
   const p = openPage();
-  p.form.set('weeklyHours', '30');
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('r-example').textContent, '');
-  assert.equal(p.$('result-title').textContent, '—');
-  assert.equal(p.$('result-body').hidden, true);
-  assert.equal(p.bar.text, '');
-  p.form.set('weeklyHours', '');
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('result-title').textContent, '—');
-});
-
-test('既定のある問い（学生か）だけを変えても、例は消える', () => {
-  const p = openPage();
-  p.form.set('student', 'daytime');
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('result-title').textContent, '—');
-});
-
-test('月の給与（form の外の欄）だけを入れても、例は消える', () => {
-  const p = openPage();
-  p.form.set('monthlyWage', '90000');
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('result-title').textContent, '—');
-});
-
-test('答えると、例でなく入れた値の判定になる（36〜50 人）', () => {
-  const p = openPage();
-  p.form.set('weeklyHours', '22');
-  p.form.set('employer', '36-50');
-  const r = J.judge({ ...EX, employer: '36-50', monthlyWage: '' }, todayIso());
-  assert.equal(p.$('result-title').textContent, r.title);
-  assert.equal(p.bar.text, r.title);
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('premium-wrap').hidden, true);
+  p.form.set('weeklyHours', '19.5');
+  assert.equal(face(p), '一部は例:\u00a0週19.5時間・51人以上・2か月を超える・学生ではない' + LEAD + '対象外');
+  assert.deepEqual(p.marks, { 'weekly-hours': false, employer: true });
   assert.equal(p.used(), 1);
+  p.form.set('employer', '51+');
+  assert.deepEqual(p.marks, { 'weekly-hours': false, employer: false });
+  p.form.set('weeklyHours', '');
+  assert.equal(face(p), '|週の労働時間を入れると判定します|—');
+  assert.deepEqual([p.$('result').hidden, p.bar.text], [true, '']);
 });
 
-test('開いた時に欄の値が残っている（ブラウザが戻した）時は、例を出さずその値で出す', () => {
+test('月の給与を入れると、保険料の 1 文と内訳が出る。対象外の人には出ない', () => {
+  const p = openPage();
+  p.form.set('monthlyWage', '110000');
+  const pr = J.estimatePremium('110000');
+  // GENTEN の手で確かめた値（本人負担 月 約 15,636 円）
+  assert.equal(pr.total, 15636);
+  assert.equal(next(p), '保険料の目安は、月 15,636円（本人負担）。');
+  assert.ok(p.$('r-cond').textContent.endsWith('・学生ではない・月の給与11万円'));
+  assert.deepEqual(['p-pension', 'p-health', 'p-kosodate', 'p-total'].map(id => p.$(id).textContent), [yen(pr.pension), yen(pr.health), yen(pr.kosodate), '約 ' + yen(pr.total)]);
+  assert.equal(p.$('premium-wrap').hidden, false);
+  p.form.set('weeklyHours', '10');
+  assert.deepEqual([next(p), p.$('premium-wrap').hidden], [null, true]);
+});
+
+test('面の語は judge.js の status の 3 つだけ。「わからない」と個人経営は「決まらない」で、確かめる事を理由の上に出す', () => {
+  const p = openPage();
+  for (const [k, v, word, title] of [['employer', 'unknown', '決まらない', '会社の規模しだいで対象になります'], ['employer', 'sole', '決まらない', '勤務先への確認が必要です'], ['employer', 'public', '加入の対象', null], ['student', 'daytime', '対象外', null], ['overTwoMonths', 'no', '対象外', '加入の対象外の可能性が高いです']]) {
+    p.form.set(k, v);
+    assert.equal(p.$('r-big').textContent, word, v);
+    assert.equal(p.$('result-title').hidden ? null : p.$('result-title').textContent, title, v);
+  }
+  const q = openPage([['weeklyHours', '22'], ['employer', '1-10']]);
+  assert.match(q.$('result-title').textContent, /から対象/);
+  assert.deepEqual([q.$('r-big').textContent, q.$('result-title').hidden], ['対象外', false], 'いつから対象かは面の外');
+});
+
+test('開いた時に欄の値が残っている（ブラウザが戻した）時は、その値で出す', () => {
   const p = openPage([['weeklyHours', '25'], ['employer', '1-10']]);
-  const r = J.judge({ ...EX, weeklyHours: '25', employer: '1-10', monthlyWage: '' }, todayIso());
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('result-title').textContent, r.title);
-  assert.equal(p.bar.text, r.title);
+  assert.deepEqual(p.marks, { 'weekly-hours': false, employer: false });
+  assert.ok(face(p).startsWith('週25時間・10人以下・'));
 });
 
 // 住民税の計算の「この給与で社会保険に入るか」から（yorozu-plans Q-2321）
 const DRAFT = JSON.stringify({ income: 1200000 });
-test('住民税から来ると、開いた時点で、その給与（年 ÷ 12）の判定と保険料が出る。答えると給与は残って自分の判定になる', () => {
+test('住民税から来ると、開いた時点で、その給与（年 ÷ 12）の保険料が出る。答えても給与は残る', () => {
   const p = openPage([], '#juminzei', DRAFT);
-  const pr = J.estimatePremium('100000');
+  const line = '保険料の目安は、月 ' + yen(J.estimatePremium('100000').total) + '（本人負担）。';
   assert.equal(p.form.monthlyWage.value, '100000');
-  assert.equal(p.$('r-example').textContent, '例: 週 22 時間・勤め先 51 人以上・月の給与 100,000円の場合');
-  assert.equal(p.$('result-title').textContent, '加入の対象です');
-  assert.equal(p.$('p-total').textContent, '約 ' + yen(pr.total));
-  assert.equal(p.used(), 0);
+  assert.equal(face(p), '例:\u00a0週20時間・51人以上・2か月を超える・学生ではない・月の給与10万円' + LEAD + '加入の対象');
+  assert.equal(next(p), line);
   p.form.set('weeklyHours', '25');
   p.form.set('employer', '51+');
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('p-total').textContent, '約 ' + yen(pr.total));
-  assert.equal(p.used(), 1);
+  assert.equal(next(p), line);
 });
 
 test('欄に自分の給与が在る時は書き換えない。印が無い・保存が無い・壊れている時はふつうの例で開く', () => {
-  const mine = openPage([['monthlyWage', '90000']], '#juminzei', DRAFT);
-  assert.equal(mine.form.monthlyWage.value, '90000');
+  assert.equal(openPage([['monthlyWage', '90000']], '#juminzei', DRAFT).form.monthlyWage.value, '90000');
   [['', DRAFT], ['#juminzei', undefined], ['#juminzei', '{'], ['#juminzei', 'null'], ['#juminzei', '{"income":"x"}'], ['#juminzei', '{"income":0}']].forEach(([hash, draft]) => {
     const p = openPage([], hash, draft);
-    assert.equal(p.form.monthlyWage.value, '');
-    assert.equal(p.$('r-example').textContent, '例: 週 22 時間・勤め先 51 人以上・月の給与 11 万円の場合');
+    assert.deepEqual([p.form.monthlyWage.value, next(p)], ['', null]);
   });
 });
 
-test('index.html: 例の 1 行の入れ物は判定の見出しの直前、バーは見出しの下で場所を取る', () => {
+test('index.html: v3 の骨組み。面と必須の欄は 1 つの section の直の子、大きい字は 1 つ、理由は面の外。入力の名前と値', () => {
   const html = read('index.html');
-  assert.match(html, /<p class="example-line" id="r-example" hidden><\/p>\s*<p id="result-title" class="result-title">—<\/p>/);
-  assert.ok(html.indexOf('id="fixbar"') > html.indexOf('</header>'), 'バーは header の後');
-  assert.match(html, /<div class="fixed-bar fixbar-inflow is-off" id="fixbar" role="status">/);
-  const css = read('style.css');
-  assert.match(css, /\.fixed-bar\.fixbar-inflow \{ position: sticky; \}/);
-  assert.match(css, /\.fixed-bar\.fixbar-inflow\.is-off \{ visibility: hidden; \}/);
+  assert.ok(html.includes('<html lang="ja" data-field="jumin">'));
+  const css = ['./style.css', './skin-v3.css', './check.css'].map(f => html.indexOf(`href="${f}"`));
+  assert.ok(css[0] > 0 && css[0] < css[1] && css[1] < css[2]);
+  const first = html.match(/<section class="v3-first"[\s\S]*?<\/section>/)[0];
+  assert.match(first, /<\/h1>\s*<div class="v3-out"[\s\S]*<\/div><\/div>\s*<\/div>\s*<fieldset class="v3-in"/);
+  assert.equal(first.match(/class="v3-num"/g).length, 1);
+  assert.ok(!first.includes('result-reasons'));
+  assert.deepEqual([...html.matchAll(/<(?:input|select) [^>]*\bname="([^"]+)"/g)].map(m => m[1]), ['weeklyHours', 'employer', 'overTwoMonths', 'student', 'fullTimeHours', 'daysThreeQuarter', 'monthlyWage']);
+  const values = n => [...html.match(new RegExp(`<select [^>]*name="${n}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/value="([^"]*)"/g)].map(m => m[1]);
+  assert.deepEqual(values('employer'), ['51+', '36-50', '21-35', '11-20', '1-10', 'public', 'sole', 'unknown']);
+  assert.deepEqual([values('overTwoMonths'), values('student'), values('daysThreeQuarter')], [['yes', 'no'], ['none', 'daytime', 'other'], ['yes', 'no', 'unknown']]);
+  assert.doesNotMatch(html, /→\s*<a |<a [^>]*>[^<]*→|▸/);
 });
 
 function todayIso() {

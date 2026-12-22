@@ -1,0 +1,53 @@
+/* ===========================
+   社会保険 加入チェッカー（index.html）だけの見た目。共通は style.css と skin-v3.css
+   =========================== */
+/* 面の字: 使った条件の下の行に、何の答えか */
+#r-lead { display: block; }
+.v3-f > .hours-line { grid-column: 1 / -1; }
+.result-title { font-weight: 700; margin-bottom: var(--sp-2); }
+#result ul { padding-left: 1.3em; }
+#result li + li { margin-top: var(--sp-1); }
+#result h3 { margin: var(--sp-4) 0 var(--sp-1); }
+html .v3-opt h3 { margin-top: var(--sp-4); }
+.v3-opt > ul:not(.sources) { padding-left: 1.3em; }
+#monthly-wage::placeholder { font-size: 17px; font-weight: 400; }
+/* 結果の下の年表（規模の条件の階段）。印は丸の形と塗りの 2 つで、色だけにしない。過ぎた節目は実線、これからは破線 */
+.nenpyo svg { width: 100%; height: auto; display: block; overflow: visible; margin: 0 0 var(--sp-2); }
+.nenpyo .nenpyo-line { fill: none; stroke: var(--text); stroke-width: 3; }
+.nenpyo .nenpyo-fill { fill: var(--accent); fill-opacity: 0.18; }
+.nenpyo .nenpyo-axis { stroke: var(--muted); stroke-width: 2; }
+.nenpyo .nenpyo-tick { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+.nenpyo .nenpyo-tick.passed { stroke-dasharray: none; }
+.nenpyo .nenpyo-num, .nenpyo .nenpyo-ym { fill: var(--muted); font-size: 20px; }
+.nenpyo .nenpyo-ym { font-size: 17px; }   /* 2027年と2029年がくっつかない */
+.nenpyo .nenpyo-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
+
+/* 1. の欄の下の、週の労働時間の線（Q-526）。境目の線は字と同じ色で、帯に色を付けない（判定は結果の所だけが言う）。画面だけで紙に出さない */
+.hours-line svg { width: 100%; height: auto; display: block; margin-top: var(--sp-2); }
+.hours-line svg.hl-empty { cursor: pointer; }
+.hours-line .hl-track { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.hours-line .hl-edge { stroke: var(--muted); stroke-width: 2; }
+.hours-line .hl-num { fill: var(--muted); font-size: 20px; pointer-events: none; }
+.hours-line .hl-mark { display: block; cursor: grab; touch-action: none; outline: none; scroll-margin-top: 56px; }   /* 固定バー（44px）の下に送る */
+.hours-line .hl-hit { fill: transparent; }
+.hours-line .hl-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
+.hours-line .hl-mark:focus-visible .hl-dot { stroke: var(--focus-ring); stroke-width: 5; }
+.hours-line .hl-mark:focus-visible .hl-hit { stroke: var(--focus-ring); stroke-width: 3; fill: var(--focus); fill-opacity: 0.5; }
+
+/* 保険料の目安 */
+.premium { width: 100%; border-collapse: collapse; margin-top: var(--sp-1); }
+.premium th a { display: inline-flex; align-items: center; min-height: var(--tap); }   /* 表の見出しの中のリンクも押せる高さに（Q-449） */
+.premium th, .premium td { padding: var(--sp-1); border-bottom: 1px solid var(--border); text-align: left; }
+.premium td { text-align: right; }
+.premium tr.total th, .premium tr.total td { font-weight: 800; border-bottom: none; }
+
+@media print {
+  .hours-line, .no-print { display: none !important; }
+  .nenpyo svg { max-width: 90mm; }
+  #opt-wage:has(#monthly-wage:placeholder-shown) { display: none; }   /* 空の欄は紙に出さない */
+  #result h3 { break-after: avoid; }
+  #result ul, #result li { break-inside: avoid; }
+  .sources { font-size: 9pt; }
+  html .sources li { margin: 0; }
+  html .sources li > a { min-height: 0; }
+}
