@@ -53,7 +53,7 @@ function openPage(restored, hash, draft) {
     getElementById(id) { return id === 'check-form' ? form : (els[id] || (els[id] = makeEl())); },
     createElement() { return makeEl(); },
     createElementNS() { return makeEl(); },
-    activeElement: null, documentElement: makeEl(),
+    activeElement: null, documentElement: makeEl(), createTextNode: () => makeEl(),
   };
   const bar = { text: null };
   const stored = { 'seido-keisan_juminzei_draft': draft };
@@ -74,7 +74,7 @@ function openPage(restored, hash, draft) {
 const EX = { weeklyHours: '20', fullTimeHours: '40', daysThreeQuarter: 'no', overTwoMonths: 'yes', student: 'none', employer: '51+', monthlyWage: '' };
 const face = p => p.$('r-cond').textContent + '|' + p.$('r-lead').textContent + '|' + p.$('r-big').textContent;
 const next = p => (p.$('next').hidden ? null : ['next-pre', 'next-yen', 'next-post'].map(id => p.$(id).textContent).join(''));
-const LEAD = '|この働き方は、社会保険に|';
+const LEAD = '|この働き方の社会保険は|';
 
 test('開いた時: 例の人の判定が面に語 1 つで出て、2 つの欄に「例」が付く。保険料の 1 文は出ない', () => {
   const p = openPage();
@@ -123,8 +123,7 @@ test('面の語は judge.js の status の 3 つだけ。「わからない」�
     assert.equal(p.$('result-title').hidden ? null : p.$('result-title').textContent, title, v);
   }
   const q = openPage([['weeklyHours', '22'], ['employer', '1-10']]);
-  assert.match(q.$('result-title').textContent, /から対象/);
-  assert.deepEqual([q.$('r-big').textContent, q.$('result-title').hidden], ['対象外', false], 'いつから対象かは面の外');
+  assert.deepEqual([q.$('r-big').textContent, next(q), q.$('result-title').hidden], ['対象外', '2035年10月から対象。', true], 'いつから対象かは次の 1 文');
 });
 
 test('開いた時に欄の値が残っている（ブラウザが戻した）時は、その値で出す', () => {

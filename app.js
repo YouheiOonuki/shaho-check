@@ -32,7 +32,12 @@
     ul.textContent = '';
     items.forEach(function (t) {
       var li = document.createElement('li');
-      li.textContent = t;
+      // 日付・月数の途中で折らない
+      t.split(/(\d+年\d+月(?:\d+日)?|\d+か月(?:以内)?|\d+時間(?:以上|未満)?)/).forEach(function (x, i) {
+        if (!x) return;
+        if (i % 2) { var s = document.createElement('span'); s.className = 'nb'; s.textContent = x; li.appendChild(s); }
+        else li.appendChild(document.createTextNode(x));
+      });
       ul.appendChild(li);
     });
   }
@@ -103,7 +108,7 @@
       el('line', { class: 'nenpyo-tick' + (s.passed ? ' passed' : ''), x1: x, y1: TOP - 14, x2: x, y2: AXIS + 8 });
       var ym = window.ShahoJudge.formatYm(s.from).split('年');
       var tx = el('text', { class: 'nenpyo-ym', x: x, y: AXIS + 30, 'text-anchor': 'middle' });
-      var a = document.createElementNS(SVGNS, 'tspan'); a.setAttribute('x', x); a.textContent = ym[0] + '年'; tx.appendChild(a);
+      var a = document.createElementNS(SVGNS, 'tspan'); a.setAttribute('x', x); a.textContent = ym[0]; tx.appendChild(a);
       var b = document.createElementNS(SVGNS, 'tspan'); b.setAttribute('x', x); b.setAttribute('dy', '22'); b.textContent = ym[1]; tx.appendChild(b);
     });
     el('path', { class: 'nenpyo-line', d: d + ' H' + (W - R) });
@@ -150,11 +155,11 @@
       return Math.min(Math.floor(max / step) * step, Math.max(step, h));   // 0 は「入力してください」になるので、線の上の最小は 1 刻み
     }
     // 端に字が出ないように、字の中心を図の中に寄せる
-    function placeText(t, x) {
+    function placeText(t, x, left) {
       var w = 0;
       try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
       var half = w / 2;
-      t.setAttribute('x', Math.min(HL.W - half, Math.max(half, x)).toFixed(1));
+      t.setAttribute('x', Math.min(HL.W - half, Math.max(half, x, left ? left + half : 0)).toFixed(1));
     }
     function setHours(h) {
       if (field.value !== '' && Number(field.value) === h) return;
@@ -172,7 +177,8 @@
       line34.setAttribute('x1', x34.toFixed(1)); line34.setAttribute('x2', x34.toFixed(1));
       t20.textContent = num(lines.min) + ' 時間';
       t34.textContent = num(lines.threeQuarter) + ' 時間（4 分の 3）';
-      placeText(t20, x20); placeText(t34, x34); placeText(tMax, HL.W - HL.R);
+      placeText(t20, x20); placeText(t34, x34, show20 && x34 > x20 ? x20 + 12 : 0);   // 20 時間の線に字が触れない
+       placeText(tMax, HL.W - HL.R);
       var v = field.value === '' ? NaN : Number(field.value);
       var has = v > 0;
       mark.style.display = has ? '' : 'none';
@@ -263,11 +269,11 @@
       answers.employer === 'unknown' ? '人数はわからない' : pick(form.employer),
       answers.overTwoMonths === 'yes' ? '2か月を超える' : '2か月以内',
       pick(form.student)].concat(wage === '' ? [] : ['月の給与' + man(Number(wage))]).join('・');
-    show('この働き方は、社会保険に', WORD[r.status], '社会保険 ' + WORD[r.status]);
+    show('この働き方の社会保険は', WORD[r.status], '社会保険 ' + WORD[r.status]);
 
-    // 面の語で足りない時（いつから対象か・何を確かめるか）だけ、判定の見出しを理由の上に出す
+    // 面の語で足りない時（何を確かめるか）だけ、判定の見出しを理由の上に出す
     el.title.textContent = r.title;
-    el.title.hidden = r.status !== 'check' && !r.coveredFrom && r.title.indexOf('可能性') < 0;
+    el.title.hidden = r.status !== 'check' && r.title.indexOf('可能性') < 0;
     renderTimeline(window.ShahoJudge.sizeTimeline(answers, r, today), r.title);
     fillList(el.reasons, r.reasons);
     fillList(el.notes, r.notes);
@@ -277,8 +283,11 @@
     // 保険料の目安は「対象」または「確認が必要」のときだけ出す
     var p = window.ShahoJudge.estimatePremium(answers.monthlyWage);
     var on = !!p && r.status !== 'not';
-    el.premiumWrap.hidden = next.hidden = !on;
-    ['保険料の目安は、', on ? '月 ' + yen(p.total) : '', '（本人負担）。'].forEach(function (t, i) { document.getElementById(['next-pre', 'next-yen', 'next-post'][i]).textContent = on ? t : ''; });
+    el.premiumWrap.hidden = !on;
+    // 次の 1 文: 保険料か、いまは対象外の人が対象になる年月
+    var line = on ? ['保険料の目安は、', '月 ' + yen(p.total), '（本人負担）。'] : r.coveredFrom ? ['', window.ShahoJudge.formatYm(r.coveredFrom), 'から対象。'] : null;
+    next.hidden = !line;
+    ['next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { document.getElementById(id).textContent = line ? line[i] : ''; });
     if (on) {
       el.pension.textContent = yen(p.pension);
       el.health.textContent = yen(p.health);

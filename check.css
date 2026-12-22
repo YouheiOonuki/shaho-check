@@ -3,6 +3,7 @@
    =========================== */
 /* 面の字: 使った条件の下の行に、何の答えか */
 #r-lead { display: block; }
+.nb, #checked-date { white-space: nowrap; }
 .v3-f > .hours-line { grid-column: 1 / -1; }
 .result-title { font-weight: 700; margin-bottom: var(--sp-2); }
 #result ul { padding-left: 1.3em; }
@@ -19,7 +20,6 @@ html .v3-opt h3 { margin-top: var(--sp-4); }
 .nenpyo .nenpyo-tick { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
 .nenpyo .nenpyo-tick.passed { stroke-dasharray: none; }
 .nenpyo .nenpyo-num, .nenpyo .nenpyo-ym { fill: var(--muted); font-size: 20px; }
-.nenpyo .nenpyo-ym { font-size: 17px; }   /* 2027年と2029年がくっつかない */
 .nenpyo .nenpyo-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
 
 /* 1. の欄の下の、週の労働時間の線（Q-526）。境目の線は字と同じ色で、帯に色を付けない（判定は結果の所だけが言う）。画面だけで紙に出さない */
@@ -33,6 +33,8 @@ html .v3-opt h3 { margin-top: var(--sp-4); }
 .hours-line .hl-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
 .hours-line .hl-mark:focus-visible .hl-dot { stroke: var(--focus-ring); stroke-width: 5; }
 .hours-line .hl-mark:focus-visible .hl-hit { stroke: var(--focus-ring); stroke-width: 3; fill: var(--focus); fill-opacity: 0.5; }
+/* 図は幅に合わせて縮むので、狭い幅では字を 12px 以上に保つ */
+@media (max-width: 379px) { .hours-line .hl-num, .nenpyo :is(.nenpyo-num, .nenpyo-ym) { font-size: 23.5px; } }
 
 /* 保険料の目安 */
 .premium { width: 100%; border-collapse: collapse; margin-top: var(--sp-1); }

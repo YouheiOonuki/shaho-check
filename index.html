@@ -102,7 +102,7 @@
             <span class="v3-v is-sel"><select id="student" name="student"><option value="none" selected>学生ではない</option><option value="daytime">昼間の学生</option><option value="other">夜間・通信制・休学中など</option></select><i></i></span>
           </div>
           <div class="v3-f">
-            <label for="fulltime-hours">正社員の<wbr>週の<wbr>労働時間</label>
+            <label for="fulltime-hours">正社員の<wbr>週の時間</label>
             <span class="v3-v"><input type="number" id="fulltime-hours" name="fullTimeHours" min="1" max="80" step="0.5" value="40" inputmode="decimal"><i>時間</i></span>
           </div>
           <div class="v3-f">
@@ -138,7 +138,7 @@
             <summary>時間・契約・学生で迷った時</summary>
             <h3>月の時間で決まっている</h3>
             <p class="small">雇用契約書か労働条件通知書に書かれている時間です。月の時間で決まっているときは「月の時間 × 12 ÷ 52」で週に直します。</p>
-            <h3>契約期間が2か月以内</h3>
+            <h3>契約期間が<span class="nb">2か月以内</span></h3>
             <p class="small">「更新する場合がある」と書かれていれば「はい」です。</p>
             <h3>昼間の学生でも「夜間・通信制・休学中など」を選ぶ人</h3>
             <p class="small">卒業後も同じ職場で働く予定の人、社会人大学院生などです。</p>
@@ -173,12 +173,12 @@
           </details>
           <details class="v3-opt basis" id="basis">
             <summary id="basis-heading">判定の根拠と確認日</summary>
-            <p>根拠: 令和7年年金制度改正法（2025年6月13日成立）、日本年金機構・厚生労働省の公式ページ。最終確認日 <time id="checked-date"></time>。</p>
+            <p>根拠: 令和7年年金制度改正法（<span class="nb">2025年6月13日成立</span>）、日本年金機構・厚生労働省の公式ページ。最終確認日 <time id="checked-date"></time>。</p>
             <dl class="info-list">
               <dt>根拠となる法律</dt>
-              <dd>社会経済の変化を踏まえた年金制度の機能強化のための国民年金法等の一部を改正する等の法律（令和7年年金制度改正法。2025年6月13日成立）</dd>
+              <dd>社会経済の変化を踏まえた年金制度の機能強化のための国民年金法等の一部を改正する等の法律（令和7年年金制度改正法。<span class="nb">2025年6月13日成立</span>）</dd>
               <dt>主な改正</dt>
-              <dd>2026年10月：月額賃金8.8万円以上の条件を撤廃<br>2027年10月〜2035年10月：会社の規模の条件を段階的に縮小・撤廃</dd>
+              <dd><span class="nb">2026年10月</span>：月額賃金8.8万円以上の条件を撤廃<br><span class="nb">2027年10月</span>〜<span class="nb">2035年10月</span>：会社の規模の条件を段階的に縮小・撤廃</dd>
             </dl>
             <ul id="sources" class="sources"></ul>
           </details>
@@ -187,14 +187,14 @@
           <details class="about-tool v3-opt no-print" id="about-tool">
             <summary>この道具について（使い方・しくみ・注意）</summary>
             <h3>社会保険 加入チェッカーでわかること</h3>
-            <p>パート・アルバイトの人が、勤め先の社会保険（厚生年金・健康保険）に加入する対象かを、質問に答えて確かめます。2026 年 10 月から「月額賃金 8.8 万円以上」（106 万円の壁）の条件はなくなりました（最低賃金の減額の特例を受けていて月の賃金が8.8万円未満の人を除く）。</p>
+            <p>パート・アルバイトの人が、勤め先の社会保険（厚生年金・健康保険）に加入する対象かを、質問に答えて確かめます。<span class="nb">2026 年 10 月</span>から「月額賃金 8.8 万円以上」（106 万円の壁）の条件はなくなりました（最低賃金の減額の特例を受けていて月の賃金が8.8万円未満の人を除く）。</p>
             <h3>使い方の要点</h3>
             <ul>
               <li>契約上の週の労働時間・働く見込みの期間・学生かどうか・勤め先の人数に答えます。</li>
               <li>対象になる場合は、加入したときの保険料の目安も出します。</li>
             </ul>
             <h3>しくみ</h3>
-            <p>残る条件は、週の労働時間が 20 時間以上、2 か月を超えて働く見込み、学生ではない、勤め先が厚生年金に入っている人が一定の人数以上の会社、の 4 つです。会社の人数の条件は 2035 年 10 月までに段階的になくなります。</p>
+            <p>残る条件は、週の労働時間が 20 時間以上、<span class="nb">2 か月</span>を超えて働く見込み、学生ではない、勤め先が厚生年金に入っている人が一定の人数以上の会社、の 4 つです。会社の人数の条件は <span class="nb">2035 年 10 月</span>までに段階的になくなります。</p>
             <h3>注意</h3>
             <p>正社員の所定労働時間・日数の 4 分の 3 以上働いている人は、ほかの条件に関係なく対象です。130 万円の壁（配偶者の扶養）は別の仕組みです。</p>
           </details>
@@ -202,7 +202,7 @@
         </div>
 
         <div class="v3-end">
-          <p id="stale-warning" class="is-stale" hidden>最終確認日から6か月以上たちました。「判定の根拠と確認日」の公式ページで確かめてください。</p>
+          <p id="stale-warning" class="is-stale" hidden>最終確認日から<span class="nb">6か月</span>以上たちました。「判定の根拠と確認日」の公式ページで確かめてください。</p>
           <p class="disclaimer">この判定は目安です。加入するかは勤務先が決めます。</p>
           <p class="link-row"><a href="./guide.html">解説・よくある質問</a></p>
         </div>
