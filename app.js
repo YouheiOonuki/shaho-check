@@ -50,10 +50,25 @@
   var EXAMPLE = { weeklyHours: '22', fullTimeHours: '40', daysThreeQuarter: 'no', overTwoMonths: 'yes', student: 'none', employer: '51+', monthlyWage: '110000' };
   var exampleEl = document.getElementById('r-example');
   var touched = false;
+  // 住民税の計算（seido-keisan の juminzei）の「この給与で社会保険に入るか」から来た時（#juminzei。yorozu-plans Q-2321）:
+  // 端末に保存されている住民税の画面の入力から給与（年）を読み、12 で割って 6 の月の給与に入れる。読むだけで、書き換えない。欄に値が在れば触らない。
+  // 時間と勤め先はまだ聞いていないので、答えるまでは例の人のその 2 つと、この給与で判定を出す
+  var relayWage = (function () {
+    if (location.hash !== '#juminzei' || form.monthlyWage.value !== '') return '';
+    try {
+      var w = Math.floor(Number(JSON.parse(localStorage.getItem('seido-keisan_juminzei_draft')).income) / 12);
+      return w > 0 && isFinite(w) ? String(w) : '';
+    } catch (e) { return ''; }   // 保存が無い・読めない環境では、ふつうに開く
+  })();
+  if (relayWage) {
+    form.monthlyWage.value = relayWage;
+    document.getElementById('opt-wage').open = true;
+  }
   // 欄のどれかが既定（index.html の value・checked）から動いているか。ブラウザが戻る時に入力を戻した場合も含む
   function hasInput() {
     return Array.prototype.some.call(form.elements, function (e) {
       if (e.type === 'radio' || e.type === 'checkbox') return e.checked !== e.defaultChecked;
+      if (e === form.monthlyWage && relayWage && e.value === relayWage) return false;   // 持ってきた給与だけなら、まだ例のうち
       return 'defaultValue' in e && e.value !== e.defaultValue;
     });
   }
@@ -219,8 +234,9 @@
   function update() {
     hl.render();
     var ex = exampleOn();
+    var example = relayWage ? Object.assign({}, EXAMPLE, { monthlyWage: relayWage }) : EXAMPLE;
     exampleEl.hidden = !ex;
-    exampleEl.textContent = ex ? '例: 週 ' + EXAMPLE.weeklyHours + ' 時間・勤め先 51 人以上・月の給与 ' + Number(EXAMPLE.monthlyWage) / 10000 + ' 万円の場合' : '';
+    exampleEl.textContent = ex ? '例: 週 ' + EXAMPLE.weeklyHours + ' 時間・勤め先 51 人以上・月の給与 ' + (relayWage ? yen(Number(relayWage)) : Number(EXAMPLE.monthlyWage) / 10000 + ' 万円') + 'の場合' : '';
     var hours = ex ? EXAMPLE.weeklyHours : form.weeklyHours.value;
     var employer = ex ? EXAMPLE.employer : radio('employer');
     // 6（任意）の details の summary に今の状態
@@ -235,7 +251,7 @@
       return;
     }
 
-    var answers = ex ? EXAMPLE : {
+    var answers = ex ? example : {
       weeklyHours: hours,
       fullTimeHours: form.fullTimeHours.value,
       daysThreeQuarter: radio('daysThreeQuarter'),
