@@ -63,7 +63,7 @@ function makeForm(restored) {
   return form;
 }
 
-function openPage(restored) {
+function openPage(restored, hash, draft) {
   const els = {};
   const form = makeForm(restored);
   const doc = {
@@ -73,7 +73,9 @@ function openPage(restored) {
     activeElement: null,
   };
   const bar = { text: null };
-  const sb = { document: doc, console, setTimeout: () => 0, addEventListener() {} };
+  const stored = { 'seido-keisan_juminzei_draft': draft };
+  const localStorage = { getItem: k => (stored[k] === undefined ? null : stored[k]), setItem() { throw new Error('書かない'); } };
+  const sb = { document: doc, location: { hash: hash || '' }, localStorage, console, setTimeout: () => 0, addEventListener() {} };
   sb.window = sb;
   vm.createContext(sb);
   vm.runInContext(read('judge.js'), sb, { filename: 'judge.js' });
@@ -151,6 +153,33 @@ test('開いた時に欄の値が残っている（ブラウザが戻した）�
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('result-title').textContent, r.title);
   assert.equal(p.bar.text, r.title);
+});
+
+// 住民税の計算の「この給与で社会保険に入るか」から（yorozu-plans Q-2321）
+const DRAFT = JSON.stringify({ income: 1200000 });
+test('住民税から来ると、開いた時点で、その給与（年 ÷ 12）の判定と保険料が出る。答えると給与は残って自分の判定になる', () => {
+  const p = openPage([], '#juminzei', DRAFT);
+  const pr = J.estimatePremium('100000');
+  assert.equal(p.form.monthlyWage.value, '100000');
+  assert.equal(p.$('r-example').textContent, '例: 週 22 時間・勤め先 51 人以上・月の給与 100,000円の場合');
+  assert.equal(p.$('result-title').textContent, '加入の対象です');
+  assert.equal(p.$('p-total').textContent, '約 ' + yen(pr.total));
+  assert.equal(p.used(), 0);
+  p.form.set('weeklyHours', '25');
+  p.form.set('employer', '51+');
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('p-total').textContent, '約 ' + yen(pr.total));
+  assert.equal(p.used(), 1);
+});
+
+test('欄に自分の給与が在る時は書き換えない。印が無い・保存が無い・壊れている時はふつうの例で開く', () => {
+  const mine = openPage([['monthlyWage', '90000']], '#juminzei', DRAFT);
+  assert.equal(mine.form.monthlyWage.value, '90000');
+  [['', DRAFT], ['#juminzei', undefined], ['#juminzei', '{'], ['#juminzei', 'null'], ['#juminzei', '{"income":"x"}'], ['#juminzei', '{"income":0}']].forEach(([hash, draft]) => {
+    const p = openPage([], hash, draft);
+    assert.equal(p.form.monthlyWage.value, '');
+    assert.equal(p.$('r-example').textContent, '例: 週 22 時間・勤め先 51 人以上・月の給与 11 万円の場合');
+  });
 });
 
 test('index.html: 例の 1 行の入れ物は判定の見出しの直前、バーは見出しの下で場所を取る', () => {
