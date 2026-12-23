@@ -61,21 +61,31 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>2026年10月から、パートの社会保険はどう変わった？</h1>
-    <p class="subtitle">106万円の壁の撤廃と、これからのスケジュール</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>2026年10月から、パートの社会保険はどう変わった？</h1>
 
     <p class="card">2026年10月から、パート・アルバイトが社会保険に加入する条件のうち「月額賃金8.8万円以上」（106万円の壁）がなくなりました。残る条件は、契約上の週の労働時間が20時間以上、2か月を超えて働く見込み、学生ではない、勤務先が一定の人数以上（いまは51人以上）です。会社の人数の条件は、2035年10月からなくなります。</p>
 
-    <p class="card cta"><a class="chip" href="./">▶ 自分が対象か、質問に答えてチェックする</a></p>
+    <p class="card"><a href="./">自分が対象か、質問に答えてチェックする</a></p>
+    <p class="subtitle"><a href="#henko">106万円の壁の撤廃</a>と、<a href="#schedule">これからのスケジュール</a></p>
 
-    <article class="card content">
+    <article class="card content" id="henko">
       <h2>1. 何が変わったのか</h2>
       <p>2026年10月から、パート・アルバイト（短時間労働者）が社会保険（厚生年金・健康保険）に加入する条件のうち、<strong>「月額賃金8.8万円以上」（年収に直して約106万円、「106万円の壁」）がなくなりました。</strong></p>
 
@@ -90,16 +100,16 @@
       <p>週の労働時間の線の印を左右に動かすと、労働時間の欄と結果が変わります。</p>
     </article>
 
-    <article class="card content">
+    <article class="card content" id="schedule">
       <h2>2. 会社の規模の条件がなくなるまでのスケジュール</h2>
       <table class="schedule">
         <thead><tr><th>時期</th><th>対象になる会社（厚生年金に入っている人数）</th></tr></thead>
         <tbody>
-          <tr data-from="2024-10-01" data-to="2027-10-01"><td>2024年10月〜</td><td>51人以上</td></tr>
-          <tr data-from="2027-10-01" data-to="2029-10-01"><td>2027年10月〜</td><td>36人以上</td></tr>
-          <tr data-from="2029-10-01" data-to="2032-10-01"><td>2029年10月〜</td><td>21人以上</td></tr>
-          <tr data-from="2032-10-01" data-to="2035-10-01"><td>2032年10月〜</td><td>11人以上</td></tr>
-          <tr data-from="2035-10-01" data-to="9999-12-31"><td>2035年10月〜</td><td>人数の条件なし（すべての会社）</td></tr>
+          <tr data-from="2024-10-01" data-to="2027-10-01"><td><span class="v3-nb">2024年</span><span class="v3-nb">10月</span>〜</td><td><span class="v3-nb">51人</span>以上</td></tr>
+          <tr data-from="2027-10-01" data-to="2029-10-01"><td><span class="v3-nb">2027年</span><span class="v3-nb">10月</span>〜</td><td><span class="v3-nb">36人</span>以上</td></tr>
+          <tr data-from="2029-10-01" data-to="2032-10-01"><td><span class="v3-nb">2029年</span><span class="v3-nb">10月</span>〜</td><td><span class="v3-nb">21人</span>以上</td></tr>
+          <tr data-from="2032-10-01" data-to="2035-10-01"><td><span class="v3-nb">2032年</span><span class="v3-nb">10月</span>〜</td><td><span class="v3-nb">11人</span>以上</td></tr>
+          <tr data-from="2035-10-01" data-to="9999-12-31"><td><span class="v3-nb">2035年</span><span class="v3-nb">10月</span>〜</td><td>人数の条件なし（すべての会社）</td></tr>
         </tbody>
       </table>
       <p class="small">人数は会社全体（同じ法人番号のすべての事業所）で数えます。国・地方公共団体の事業所は、人数に関係なく対象です。</p>
@@ -190,7 +200,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -217,6 +227,7 @@
       });
     })();
   </script>
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
