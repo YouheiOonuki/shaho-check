@@ -65,7 +65,7 @@ function openPage(restored, hash, draft) {
   vm.runInContext(read('judge.js'), sb, { filename: 'judge.js' });
   sb.YorozuScreen = { fixedBar() { return { set(t) { bar.text = t; } }; }, detailsSummary() {} };
   const marks = {};
-  sb.ScreenV3 = { word(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; } };
+  sb.ScreenV3 = { others: require('../screen-v3.js').others, word(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; } };
   let used = 0;
   sb.yzUsed = () => { used++; };
   vm.runInContext(read('app.js'), sb, { filename: 'app.js' });
@@ -175,3 +175,13 @@ function todayIso() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+
+test('条件の行の「・ほか N 項目」: 正社員の時間・出勤日数で判定が変わる時に数える（D2119）', () => {
+  const cond = (o) => openPage(Object.entries(Object.assign({}, EX, o))).$('r-cond').textContent;
+  assert.doesNotMatch(cond({}), /ほか/);
+  assert.doesNotMatch(cond({ weeklyHours: '30' }), /ほか/);
+  assert.doesNotMatch(cond({ weeklyHours: '10', fullTimeHours: '38' }), /ほか/, '変えても判定が同じ');
+  // 学生で週 30 時間: 4 分の 3 の決まりだけで決まるので、日数で判定が替わる
+  assert.match(cond({ weeklyHours: '30', student: 'daytime', daysThreeQuarter: 'yes' }), /・ほか\u00a01\u00a0項目$/);
+  assert.match(cond({ weeklyHours: '28', student: 'daytime', fullTimeHours: '36', daysThreeQuarter: 'yes' }), /・ほか\u00a02\u00a0項目$/);
+});

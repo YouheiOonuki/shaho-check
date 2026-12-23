@@ -269,7 +269,8 @@
     cond.textContent = (all ? '例:\u00a0' : some ? '一部は例:\u00a0' : '') + ['週' + Number(hours) + '時間',
       answers.employer === 'unknown' ? '人数はわからない' : pick(form.employer),
       answers.overTwoMonths === 'yes' ? '2か月を超える' : '2か月以内',
-      pick(form.student)].concat(wage === '' ? [] : ['月の給与' + man(Number(wage))]).join('・');
+      pick(form.student)].concat(wage === '' ? [] : ['月の給与' + man(Number(wage))]).join('・') +
+      V3.others(answers, { fullTimeHours: '40', daysThreeQuarter: 'no' }, [['fullTimeHours'], ['daysThreeQuarter']], function (a) { return window.ShahoJudge.judge(a, today).status; });
     show('この働き方の社会保険は', WORD[r.status], '社会保険 ' + WORD[r.status]);
 
     // 面の語で足りない時（何を確かめるか）だけ、判定の見出しを理由の上に出す
