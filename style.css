@@ -78,31 +78,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) :where(.fixed-bar) { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: var(--sp-2) var(--sp-4); }
 /* yorozu-common:end */
 
-/* ヘッダー */
-.app-header { text-align: center; padding: var(--sp-3) var(--sp-4); background: var(--bg-2); border-bottom: 1px solid var(--border); }
-.app-header h1 { color: var(--accent); }
-.app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
-.app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
-
-/* レイアウト（使い方のページ） */
-.app-main { max-width: 680px; margin: 0 auto; padding: var(--sp-3); display: grid; gap: var(--sp-3); }
-.app-main > * { min-width: 0; }
-@media (min-width: 960px) {
-  .app-header { padding: var(--sp-3) var(--sp-4); }
-  .app-header .subtitle { display: inline; margin-right: var(--sp-3); }
-  .app-main { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "form result" "opt result" "stale stale" "basis basis" "disc disc"; align-items: start; padding-block: var(--sp-3); gap: var(--sp-3) var(--sp-4); }
-  #basis { grid-area: basis; }
-}
-
 /* 読みもの */
 .content h2 { margin-top: var(--sp-1); margin-bottom: var(--sp-2); }
 .content h3 { margin: var(--sp-4) 0 var(--sp-1); }
 .content p + p { margin-top: var(--sp-2); }
 .content ul, .content ol { padding-left: var(--sp-6); margin: var(--sp-1) 0; }
-.cta { text-align: center; }
 .schedule { width: 100%; border-collapse: collapse; margin: var(--sp-2) 0; }
-.schedule th, .schedule td { border: 1px solid var(--border); padding: var(--sp-2); text-align: left; }
-.schedule th { background: var(--bg-2); }
+.schedule th, .schedule td { border-bottom: 1px solid var(--border); padding: var(--sp-2); text-align: left; }
 .schedule tr.now td { background: var(--accent-soft); font-weight: 700; }
 .faq dt { font-weight: 700; margin-top: var(--sp-4); }
 .faq dt::before { content: 'Q. '; color: var(--accent); }
@@ -112,7 +94,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .info-list dd { color: var(--muted); }
 
 /* フッター */
-.app-footer { text-align: center; padding: var(--sp-4); font-size: var(--fs-s); color: var(--muted); border-top: 1px solid var(--border); margin-top: var(--sp-2); }
 .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-2); }
 .footer-nav a { color: var(--muted); text-decoration: none; display: inline-block; padding-block: 0.6875rem; }   /* 押せる高さ 44px */
 .footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
@@ -136,4 +117,4 @@ details.more[open] > summary { margin-bottom: var(--sp-1); }
 
 /* 1 行に 1 つのリンク（使い方への行・案内のカード・出典の一覧）も押せる高さに（DESIGN の 44px。K192 段 3 の 4 の検収）。
    箱は名指しする。裸の p・li は、字の中の唯一のリンクにも当たって inline でなくなる（Q-518） */
-:where(html:not([data-skin="base"])) :where(p.guide-link, p.cta, #basis li, .sources li, .footer-nav li) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
+:where(html:not([data-skin="base"])) :where(p.guide-link, #basis li, .sources li, .footer-nav li) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
