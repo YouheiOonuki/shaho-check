@@ -84,8 +84,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .content p + p { margin-top: var(--sp-2); }
 .content ul, .content ol { padding-left: var(--sp-6); margin: var(--sp-1) 0; }
 .schedule { width: 100%; border-collapse: collapse; margin: var(--sp-2) 0; }
-.schedule th, .schedule td { border-bottom: 1px solid var(--border); padding: var(--sp-2); text-align: left; }
-.schedule tr.now td { background: var(--accent-soft); font-weight: 700; }
+.schedule th, .schedule td { border-bottom: 1px solid var(--border); padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; text-align: left; }
+.schedule td:first-child { word-break: keep-all; }
+.schedule thead th { color: var(--muted); font-weight: 700; }
+.schedule tr.now td { font-weight: 700; }
 .faq dt { font-weight: 700; margin-top: var(--sp-4); }
 .faq dt::before { content: 'Q. '; color: var(--accent); }
 .faq dd { font-size: var(--fs-s); color: var(--muted); padding: var(--sp-1) 0 var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--border); }
@@ -105,7 +107,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* 折りたたみ（補足・条文・出典の一覧はここに入れる） */
 details.more { margin: var(--sp-1) 0 var(--sp-2); }
-details.more > summary { color: var(--accent); font-size: var(--fs-s); }
 details.more[open] > summary { margin-bottom: var(--sp-1); }
 
 .small { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
